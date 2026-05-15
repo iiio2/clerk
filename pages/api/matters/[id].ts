@@ -3,7 +3,7 @@ import { z } from "zod";
 import { ApiError, methodHandler } from "@/lib/api";
 import { getDb } from "@/lib/db";
 
-const IdQuery = z.object({ id: z.string().uuid() });
+const IdQuery = z.object({ id: z.uuid() });
 
 export default methodHandler({
   async GET(req, res) {
