@@ -1,8 +1,10 @@
+import { randomUUID } from "node:crypto";
+
 import { Output, generateText } from "ai";
 import { z } from "zod";
 
 import { MODEL_SMART_ID, claudeSmart } from "@/lib/anthropic";
-import { batch, getDb } from "@/lib/db";
+import { batch } from "@/lib/db";
 import { hybridSearch, type Hit } from "@/lib/retrieval";
 import { loadActiveRules, renderRulesForPrompt } from "@/lib/rules";
 
@@ -117,7 +119,7 @@ export async function generateCaseFactSummary(matterId: string): Promise<{
   const contentMd = renderSummaryMarkdown(object);
 
   // 5. Persist (draft + citations atomic)
-  const draftId = crypto.randomUUID();
+  const draftId = randomUUID();
   const ruleIds = rules.map((r) => r.id);
   const stmts: Array<{ sql: string; args: Array<string | number | null> }> = [
     {
@@ -135,7 +137,7 @@ export async function generateCaseFactSummary(matterId: string): Promise<{
     ...citations.map((c) => ({
       sql: `INSERT INTO draft_citations(id, draft_id, chunk_id, section, field_path)
             VALUES (?, ?, ?, ?, ?)`,
-      args: [crypto.randomUUID(), draftId, c.chunk_id, c.section, c.field_path ?? null],
+      args: [randomUUID(), draftId, c.chunk_id, c.section, c.field_path ?? null],
     })),
   ];
   await batch(stmts);

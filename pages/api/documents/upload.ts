@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 
@@ -55,7 +56,7 @@ async function handle(req: NextApiRequest, res: NextApiResponse) {
   });
   if (matter.rows.length === 0) throw new ApiError(404, "matter_not_found");
 
-  const docId = crypto.randomUUID();
+  const docId = randomUUID();
   await ensureDocDir(docId);
 
   const originalName = file.originalFilename ?? "upload";

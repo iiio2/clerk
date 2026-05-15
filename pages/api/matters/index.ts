@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import { z } from "zod";
 
 import { methodHandler, parseBody } from "@/lib/api";
@@ -10,7 +12,7 @@ const CreateBody = z.object({
 export default methodHandler({
   async POST(req, res) {
     const { name } = parseBody(CreateBody, req.body);
-    const id = crypto.randomUUID();
+    const id = randomUUID();
     const db = getDb();
     await db.execute({
       sql: "INSERT INTO matters(id, name) VALUES (?, ?)",

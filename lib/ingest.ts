@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import path from "node:path";
 
 import { batch, getDb } from "@/lib/db";
@@ -111,7 +112,7 @@ export async function runIngest(docId: string): Promise<void> {
     const chunks = chunkDocument(pageRows);
 
     // Insert chunks (without embeddings yet) so we can read back IDs and FTS triggers fire.
-    const chunkIds: string[] = chunks.map(() => crypto.randomUUID());
+    const chunkIds: string[] = chunks.map(() => randomUUID());
     if (chunks.length > 0) {
       await batch(
         chunks.map((c, i) => ({
@@ -172,7 +173,7 @@ async function persistPages(docId: string, pages: RasterizedPage[]): Promise<voi
     pages.map((p) => ({
       sql: `INSERT INTO pages(id, doc_id, page_num, image_path) VALUES (?, ?, ?, ?)
             ON CONFLICT(doc_id, page_num) DO UPDATE SET image_path = excluded.image_path`,
-      args: [crypto.randomUUID(), docId, p.pageNum, p.pngPath],
+      args: [randomUUID(), docId, p.pageNum, p.pngPath],
     })),
   );
 }
