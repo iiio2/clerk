@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 
-import { generateObject, generateText } from "ai";
+import { Output, generateText } from "ai";
 import { z } from "zod";
 
 import { MODEL_FAST_ID, MODEL_SMART_ID, claudeFast, claudeSmart } from "@/lib/anthropic";
@@ -128,12 +128,12 @@ export async function extractDocFields(allPageText: string): Promise<{
   fields: ExtractedFields;
   model: string;
 }> {
-  const { object } = await generateObject({
+  const { output } = await generateText({
     model: claudeSmart,
-    schema: ExtractedFieldsSchema,
+    output: Output.object({ schema: ExtractedFieldsSchema }),
     system: EXTRACT_PROMPT,
     prompt: allPageText,
     temperature: 0.1,
   });
-  return { fields: object, model: MODEL_SMART_ID };
+  return { fields: output, model: MODEL_SMART_ID };
 }
